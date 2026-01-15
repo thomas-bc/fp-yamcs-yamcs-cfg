@@ -64,8 +64,8 @@ public class MyPacketPreprocessor extends AbstractPacketPreprocessor {
         int oldseq = ai.getAndSet(seq);
 
         if (((seq - oldseq) & 0x3FFF) != 1) {
-            eventProducer.sendWarning("SEQ_COUNT_JUMP",
-                    "Sequence count jump for APID: " + apid + " old seq: " + oldseq + " newseq: " + seq);
+            // eventProducer.sendWarning("SEQ_COUNT_JUMP",
+            //         "Sequence count jump for APID: " + apid + " old seq: " + oldseq + " newseq: " + seq);
         }
 
         // Our custom packets don't include a secundary header with time information.

@@ -22,17 +22,32 @@ services:
   - class: org.yamcs.timeline.TimelineService
 
 dataLinks:
+  # - name: tctm
+  #   class: org.yamcs.tctm.TcpTcTmDataLink
+  #   tmStream: tm_realtime
+  #   tcStream: tc_realtime
+  #   host: 127.0.0.1
+  #   port: 50000
+  #   commandPostprocessorClassName: org.yamcs.tctm.GenericCommandPostprocessor
+  #   packetInputStreamClassName: org.yamcs.tctm.CcsdsPacketInputStream
+  #   packetPreprocessorClassName: org.yamcs.tctm.GenericPacketPreprocessor
+  #   packetPreprocessorArgs:
+  #     timestampOffset: 2
+  #     seqCountOffset: 10
+  #     errorDetection:
+  #       type: "CRC-16-CCIIT"
+
   - name: udp-in
     class: org.yamcs.tctm.UdpTmDataLink
     stream: tm_realtime
-    port: 10015
+    port: 50000
     packetPreprocessorClassName: com.example.myproject.MyPacketPreprocessor
 
   - name: udp-out
     class: org.yamcs.tctm.UdpTcDataLink
     stream: tc_realtime
     host: localhost
-    port: 10025
+    port: 50001
     commandPostprocessorClassName: com.example.myproject.MyCommandPostprocessor
 
 mdb:
@@ -55,4 +70,3 @@ streamConfig:
   tc:
     - name: "tc_realtime"
       processor: "realtime"
-
