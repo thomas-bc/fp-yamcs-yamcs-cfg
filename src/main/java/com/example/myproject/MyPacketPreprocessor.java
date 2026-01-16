@@ -57,20 +57,29 @@ public class MyPacketPreprocessor extends AbstractPacketPreprocessor {
         }
 
         // Verify continuity for a given APID based on the CCSDS sequence counter
-        int apidseqcount = ByteBuffer.wrap(bytes).getInt(0);
+        int apidseqcount = ByteBuffer.wrap(bytes).getInt(6);
         int apid = (apidseqcount >> 16) & 0x07FF;
         int seq = (apidseqcount) & 0x3FFF;
         AtomicInteger ai = seqCounts.computeIfAbsent(apid, k -> new AtomicInteger());
         int oldseq = ai.getAndSet(seq);
 
         if (((seq - oldseq) & 0x3FFF) != 1) {
-            // eventProducer.sendWarning("SEQ_COUNT_JUMP",
-            //         "Sequence count jump for APID: " + apid + " old seq: " + oldseq + " newseq: " + seq);
+            eventProducer.sendWarning("SEQ_COUNT_JUMP",
+                    "Sequence count jump for APID: " + apid + " old seq: " + oldseq + " newseq: " + seq);
         }
+
+        // Weird stuff with leap seconds, see https://docs.yamcs.org/yamcs-server-manual/general/time/
+        int leapSecondsOffset = 38;
+        int timeSec = ByteBuffer.wrap(bytes).getInt(19) + leapSecondsOffset;
+        int timeUsec = ByteBuffer.wrap(bytes).getInt(23);
+
+        // eventProducer.sendInfo("PACKET_RECEIVED",
+        //         "Packet received: APID=" + apid + " SEQ=" + seq + " GENTIME=" + timeSec + "." + timeUsec
+        //         + "Unix Time: " + TimeEncoding.toString((timeSec * 1000L) + (timeUsec / 1000L)));
 
         // Our custom packets don't include a secundary header with time information.
         // Use Yamcs-local time instead.
-        packet.setGenerationTime(TimeEncoding.getWallclockTime());
+        packet.setGenerationTime((timeSec * 1000L) + (timeUsec / 1000L));
 
         // Use the full 32-bits, so that both APID and the count are included.
         // Yamcs uses this attribute to uniquely identify the packet (together with the gentime)

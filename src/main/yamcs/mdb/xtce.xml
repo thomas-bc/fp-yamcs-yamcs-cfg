@@ -113,30 +113,24 @@
 				<UnitSet />
 				<IntegerDataEncoding sizeInBits="8" />
 			</BooleanParameterType>
-			<AggregateParameterType name="vec3_t">
+			<AggregateParameterType name="FpYamcs>MyStruct">
 				<MemberList>
-					<Member name="x" typeRef="float_t" />
-					<Member name="y" typeRef="float_t" />
-					<Member name="z" typeRef="float_t" />
+					<Member name="x" typeRef="U32" />
+					<Member name="y" typeRef="Fw>On" />
 				</MemberList>
 			</AggregateParameterType>
-			<EnumeratedParameterType name="EnumerationTest">
+			<EnumeratedParameterType name="Fw>On">
 				<UnitSet />
-				<IntegerDataEncoding sizeInBits="3" />
+				<IntegerDataEncoding sizeInBits="8" />
 				<EnumerationList>
-					<Enumeration value="0" label="ENUM_VALUE_0" />
-					<Enumeration value="1" label="ENUM_VALUE_1" />
-					<Enumeration value="2" label="ENUM_VALUE_2" />
-					<Enumeration value="3" label="ENUM_VALUE_3" />
-					<Enumeration value="4" label="ENUM_VALUE_4" />
-					<Enumeration value="5" label="ENUM_VALUE_5" />
-					<Enumeration value="6" label="ENUM_VALUE_6" />
-					<Enumeration value="7" label="ENUM_VALUE_7" />
+					<Enumeration value="0" label="OFF" />
+					<Enumeration value="1" label="ON" />
 				</EnumerationList>
 			</EnumeratedParameterType>
 		</ParameterTypeSet>
 		<ParameterSet>
-			<Parameter parameterTypeRef="U64" name="DummyTlm" />
+			<Parameter parameterTypeRef="U64" name="DummyTlm>DummyCounter" />
+			<Parameter parameterTypeRef="FpYamcs>MyStruct" name="DummyTlm>DummyStruct" />
 			<Parameter parameterTypeRef="U16" name="FpPacketId" />
 			<Parameter parameterTypeRef="FpTimeType" name="FpTime" />
 			<Parameter parameterTypeRef="U16" name="DataDescType" />
@@ -178,7 +172,8 @@
 					<ParameterRefEntry parameterRef="DataDescType" />
 					<ParameterRefEntry parameterRef="FpPacketId" />
 					<ParameterRefEntry parameterRef="FpTime" />
-					<ParameterRefEntry parameterRef="DummyTlm" />
+					<ParameterRefEntry parameterRef="DummyTlm>DummyCounter" />
+					<ParameterRefEntry parameterRef="DummyTlm>DummyStruct" />
 				</EntryList>
 				<BaseContainer containerRef="CCSDSPacket">
 					<RestrictionCriteria>
@@ -250,6 +245,10 @@
 				<UnitSet />
 				<IntegerDataEncoding sizeInBits="11" />
 			</IntegerArgumentType>
+			<IntegerArgumentType name="U32" signed="false">
+				<UnitSet />
+				<IntegerDataEncoding encoding="unsigned" sizeInBits="32" />
+			</IntegerArgumentType>
 			<EnumeratedArgumentType name="CCSDS_Group_Flags_Type">
 				<UnitSet />
 				<IntegerDataEncoding sizeInBits="2" />
@@ -260,10 +259,10 @@
 					<Enumeration value="3" label="Standalone" />
 				</EnumerationList>
 			</EnumeratedArgumentType>
-			<IntegerArgumentType name="Packet_ID_Type" signed="false">
+			<!-- <IntegerArgumentType name="Packet_ID_Type" signed="false">
 				<UnitSet />
 				<IntegerDataEncoding sizeInBits="16" />
-			</IntegerArgumentType>
+			</IntegerArgumentType> -->
 			<IntegerArgumentType name="Battery_Type" signed="false">
 				<UnitSet />
 				<IntegerDataEncoding encoding="unsigned" sizeInBits="16" />
@@ -283,6 +282,7 @@
 				</ArgumentList>
 				<CommandContainer name="CCSDSPacket">
 					<EntryList>
+						<FixedValueEntry binaryValue="2066041200" sizeInBits="40" />
 						<ArgumentRefEntry argumentRef="CCSDS_Version" />
 						<ArgumentRefEntry argumentRef="CCSDS_Type" />
 						<ArgumentRefEntry argumentRef="CCSDS_Sec_Hdr_Flag" />
@@ -295,38 +295,43 @@
 					</EntryList>
 				</CommandContainer>
 			</MetaCommand>
-			<!-- <MetaCommand name="MyProjectPacket" abstract="true">
+			<MetaCommand name="FprimeCommand" abstract="true">
 				<BaseMetaCommand metaCommandRef="CCSDSPacket">
 					<ArgumentAssignmentList>
 						<ArgumentAssignment argumentName="CCSDS_Version" argumentValue="0" />
 						<ArgumentAssignment argumentName="CCSDS_Type" argumentValue="TC" />
 						<ArgumentAssignment argumentName="CCSDS_Sec_Hdr_Flag" argumentValue="NotPresent" />
-						<ArgumentAssignment argumentName="CCSDS_APID" argumentValue="101" />
+						<ArgumentAssignment argumentName="CCSDS_APID" argumentValue="0" /> <!-- APID for commands is 0 in F prime -->
 						<ArgumentAssignment argumentName="CCSDS_Group_Flags" argumentValue="Standalone" />
 					</ArgumentAssignmentList>
 				</BaseMetaCommand>
 				<ArgumentList>
-					<Argument argumentTypeRef="Packet_ID_Type" name="Packet_ID" />
+					<Argument argumentTypeRef="U32" name="Opcode" />
 				</ArgumentList>
-				<CommandContainer name="MyProjectPacket">
+				<CommandContainer name="FprimeCommand">
 					<EntryList>
-						<ArgumentRefEntry argumentRef="Packet_ID" />
+						<!-- <FixedValueEntry name="Fprime_Length_Token" binaryValue="00000040" sizeInBits="32" /> -->
+						<FixedValueEntry name="Fprime_FW_PACKET_COMMAND" binaryValue="0000" sizeInBits="16" />
+						<ArgumentRefEntry argumentRef="Opcode" />
+						<FixedValueEntry name="CCSDS_TM_Crc_Trailer" binaryValue="0000" sizeInBits="16" />
 					</EntryList>
 					<BaseContainer containerRef="CCSDSPacket" />
 				</CommandContainer>
-			</MetaCommand> -->
-			<!-- <MetaCommand name="Reboot">
-				<BaseMetaCommand metaCommandRef="MyProjectPacket">
-					<ArgumentAssignmentList>
+			</MetaCommand>
+			<MetaCommand name="DummyCommand">
+				<BaseMetaCommand metaCommandRef="FprimeCommand">
+					<!-- <ArgumentAssignmentList>
 						<ArgumentAssignment argumentName="Packet_ID" argumentValue="1" />
-					</ArgumentAssignmentList>
+					</ArgumentAssignmentList> -->
 				</BaseMetaCommand>
-				<CommandContainer name="Reboot">
-					<EntryList />
-					<BaseContainer containerRef="MyProjectPacket" />
+				<CommandContainer name="DummyCommand">
+					<EntryList>
+						<!-- <FixedValueEntry name="RandomStuff" binaryValue="0000" sizeInBits="16" /> -->
+					</EntryList>
+					<BaseContainer containerRef="FprimeCommand" />
 				</CommandContainer>
 				<DefaultSignificance consequenceLevel="vital" />
-			</MetaCommand> -->
+			</MetaCommand>
 			<!-- <MetaCommand name="SwitchVoltageOn" shortDescription="Switches a battery on">
 				<BaseMetaCommand metaCommandRef="MyProjectPacket">
 					<ArgumentAssignmentList>
