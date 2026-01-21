@@ -131,7 +131,9 @@
 		<ParameterSet>
 			<Parameter parameterTypeRef="U64" name="DummyTlm>DummyCounter" />
 			<Parameter parameterTypeRef="FpYamcs>MyStruct" name="DummyTlm>DummyStruct" />
-			<Parameter parameterTypeRef="U16" name="FpPacketId" />
+			<Parameter parameterTypeRef="U8" name="DummyEventArg" />
+			<Parameter parameterTypeRef="U16" name="FpTlmPacketId" />
+			<Parameter parameterTypeRef="U32" name="FpEventId" />
 			<Parameter parameterTypeRef="FpTimeType" name="FpTime" />
 			<Parameter parameterTypeRef="U16" name="DataDescType" />
 			<Parameter name="CCSDS_TM_Sc_Id" parameterTypeRef="CCSDS_TM_Sc_Id_Type" />
@@ -146,6 +148,8 @@
 				<EntryList>
 				</EntryList>
 			</SequenceContainer> -->
+
+			<!-- Abstract container for all CCSDS packets -->
 			<SequenceContainer abstract="true" name="CCSDSPacket">
 				<EntryList>
 					<ParameterRefEntry parameterRef="CCSDS_TM_Sc_Id" />
@@ -156,24 +160,13 @@
 					<ParameterRefEntry parameterRef="CCSDS_Packet_Length" />
 				</EntryList>
 			</SequenceContainer>
-			<!-- <SequenceContainer name="TelemetryPacket">
-				<EntryList />
-				<BaseContainer containerRef="CCSDSPacket">
-					<RestrictionCriteria>
-						<ComparisonList>
-							<Comparison value="0" parameterRef="CCSDS_Packet_ID/Version" />
-							<Comparison value="TM" parameterRef="CCSDS_Packet_ID/Type" />
-						</ComparisonList>
-					</RestrictionCriteria>
-				</BaseContainer>
-			</SequenceContainer> -->
-			<SequenceContainer name="DummyTlmPacket">
+
+			<!-- Abstract container for all F´ telemetry packets -->
+			<SequenceContainer abstract="true" name="FpTlmPacket">
 				<EntryList>
 					<ParameterRefEntry parameterRef="DataDescType" />
-					<ParameterRefEntry parameterRef="FpPacketId" />
+					<ParameterRefEntry parameterRef="FpTlmPacketId" />
 					<ParameterRefEntry parameterRef="FpTime" />
-					<ParameterRefEntry parameterRef="DummyTlm>DummyCounter" />
-					<ParameterRefEntry parameterRef="DummyTlm>DummyStruct" />
 				</EntryList>
 				<BaseContainer containerRef="CCSDSPacket">
 					<RestrictionCriteria>
@@ -184,6 +177,54 @@
 					</RestrictionCriteria>
 				</BaseContainer>
 			</SequenceContainer>
+
+			<!-- Abstract container for all F´ events -->
+			<SequenceContainer abstract="true" name="FpEventPacket">
+				<EntryList>
+					<ParameterRefEntry parameterRef="DataDescType" />
+					<ParameterRefEntry parameterRef="FpEventId" />
+					<ParameterRefEntry parameterRef="FpTime" />
+				</EntryList>
+				<BaseContainer containerRef="CCSDSPacket">
+					<RestrictionCriteria>
+						<ComparisonList>
+							<Comparison value="0" parameterRef="CCSDS_Packet_ID/Version" />
+							<Comparison value="2" parameterRef="CCSDS_Packet_ID/APID" />
+						</ComparisonList>
+					</RestrictionCriteria>
+				</BaseContainer>
+			</SequenceContainer>
+
+			<!-- Specific telemetry packet -->
+			<SequenceContainer name="DummyTlmPacket">
+				<EntryList>
+					<ParameterRefEntry parameterRef="DummyTlm>DummyCounter" />
+					<ParameterRefEntry parameterRef="DummyTlm>DummyStruct" />
+				</EntryList>
+				<BaseContainer containerRef="FpTlmPacket">
+					<RestrictionCriteria>
+						<ComparisonList>
+							<!-- id == 8 as defined in the TelemetryPackets.fpp -->
+							<Comparison value="8" parameterRef="FpTlmPacketId" />
+						</ComparisonList>
+					</RestrictionCriteria>
+				</BaseContainer>
+			</SequenceContainer>
+
+			<!-- Specific event -->
+			<SequenceContainer name="DummyEvent">
+				<EntryList>
+					<ParameterRefEntry parameterRef="DummyEventArg" />
+				</EntryList>
+				<BaseContainer containerRef="FpEventPacket">
+					<RestrictionCriteria>
+						<ComparisonList>
+							<Comparison value="0x43434343" parameterRef="FpEventId" />
+						</ComparisonList>
+					</RestrictionCriteria>
+				</BaseContainer>
+			</SequenceContainer>
+
 			<!-- <SequenceContainer name="Spacecraft">
 				<EntryList>
 					<ParameterRefEntry parameterRef="DummyTlm" />
@@ -305,14 +346,14 @@
 						<ArgumentAssignment argumentName="CCSDS_Group_Flags" argumentValue="Standalone" />
 					</ArgumentAssignmentList>
 				</BaseMetaCommand>
-				<ArgumentList>
+				<!-- <ArgumentList>
 					<Argument argumentTypeRef="U32" name="Opcode" />
-				</ArgumentList>
+				</ArgumentList> -->
 				<CommandContainer name="FprimeCommand">
 					<EntryList>
-						<!-- <FixedValueEntry name="Fprime_Length_Token" binaryValue="00000040" sizeInBits="32" /> -->
 						<FixedValueEntry name="Fprime_FW_PACKET_COMMAND" binaryValue="0000" sizeInBits="16" />
-						<ArgumentRefEntry argumentRef="Opcode" />
+						<FixedValueEntry name="Fprime_Dummy_Opcode" binaryValue="43434343" sizeInBits="32" />
+						<!-- <ArgumentRefEntry argumentRef="Opcode" /> This makes it configurable -->
 						<FixedValueEntry name="CCSDS_TM_Crc_Trailer" binaryValue="0000" sizeInBits="16" />
 					</EntryList>
 					<BaseContainer containerRef="CCSDSPacket" />
