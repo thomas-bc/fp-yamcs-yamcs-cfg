@@ -39,7 +39,8 @@
 				<UnitSet />
 				<IntegerDataEncoding sizeInBits="1" />
 			</BooleanParameterType>
-			<BooleanParameterType name="CCSDS_Sec_Hdr_Flag_Type" zeroStringValue="NotPresent" oneStringValue="Present">
+			<BooleanParameterType name="CCSDS_Sec_Hdr_Flag_Type" zeroStringValue="NotPresent"
+				oneStringValue="Present">
 				<UnitSet />
 				<IntegerDataEncoding sizeInBits="1" />
 			</BooleanParameterType>
@@ -224,49 +225,7 @@
 					</RestrictionCriteria>
 				</BaseContainer>
 			</SequenceContainer>
-
-			<!-- <SequenceContainer name="Spacecraft">
-				<EntryList>
-					<ParameterRefEntry parameterRef="DummyTlm" />
-					<ParameterRefEntry parameterRef="Enum_Para_1">
-						<LocationInContainerInBits referenceLocation="containerStart">
-							<FixedValue>29</FixedValue>
-						</LocationInContainerInBits>
-					</ParameterRefEntry>
-					<ParameterRefEntry parameterRef="Enum_Para_2">
-						<LocationInContainerInBits referenceLocation="containerStart">
-							<FixedValue>27</FixedValue>
-						</LocationInContainerInBits>
-					</ParameterRefEntry>
-					<ParameterRefEntry parameterRef="Enum_Para_3">
-						<LocationInContainerInBits referenceLocation="containerStart">
-							<FixedValue>25</FixedValue>
-						</LocationInContainerInBits>
-					</ParameterRefEntry>
-				</EntryList>
-				<BaseContainer containerRef="TelemetryPacket">
-					<RestrictionCriteria>
-						<ComparisonList>
-							<Comparison value="NotPresent" parameterRef="CCSDS_Packet_ID/SecHdrFlag" />
-						</ComparisonList>
-					</RestrictionCriteria>
-				</BaseContainer>
-			</SequenceContainer> -->
 		</ContainerSet>
-		<!-- <AlgorithmSet>
-			<CustomAlgorithm name="copySunsensor">
-				<AlgorithmText language="java-expression">out0.setFloatValue(in.getEngValue().getFloatValue());</AlgorithmText>
-				<InputSet>
-					<InputParameterInstanceRef parameterRef="Sunsensor" inputName="in"/>
-				</InputSet>
-				<OutputSet>
-					<OutputParameterRef parameterRef="Sunsensor_Beta" outputName="out0"/>
-				</OutputSet>
-				<TriggerSet>
-					<OnParameterUpdateTrigger parameterRef="Sunsensor"/>
-				</TriggerSet>
-			</CustomAlgorithm>
-		</AlgorithmSet> -->
 	</TelemetryMetaData>
 	<CommandMetaData>
 		<ArgumentTypeSet>
@@ -278,7 +237,8 @@
 				<UnitSet />
 				<IntegerDataEncoding sizeInBits="1" />
 			</BooleanArgumentType>
-			<BooleanArgumentType name="CCSDS_Sec_Hdr_Flag_Type" zeroStringValue="NotPresent" oneStringValue="Present">
+			<BooleanArgumentType name="CCSDS_Sec_Hdr_Flag_Type" zeroStringValue="NotPresent"
+				oneStringValue="Present">
 				<UnitSet />
 				<IntegerDataEncoding sizeInBits="1" />
 			</BooleanArgumentType>
@@ -330,9 +290,11 @@
 						<ArgumentRefEntry argumentRef="CCSDS_APID" />
 						<ArgumentRefEntry argumentRef="CCSDS_Group_Flags" />
 						<!-- Final value is set by post-processor after the command is submitted. -->
-						<FixedValueEntry name="CCSDS_Source_Sequence_Count" binaryValue="0000" sizeInBits="14" />
+						<FixedValueEntry name="CCSDS_Source_Sequence_Count" binaryValue="0000"
+							sizeInBits="14" />
 						<!-- Final value is set by post-processor after the command is submitted. -->
-						<FixedValueEntry name="CCSDS_Packet_Length" binaryValue="0000" sizeInBits="16" />
+						<FixedValueEntry name="CCSDS_Packet_Length" binaryValue="0000"
+							sizeInBits="16" />
 					</EntryList>
 				</CommandContainer>
 			</MetaCommand>
@@ -341,20 +303,27 @@
 					<ArgumentAssignmentList>
 						<ArgumentAssignment argumentName="CCSDS_Version" argumentValue="0" />
 						<ArgumentAssignment argumentName="CCSDS_Type" argumentValue="TC" />
-						<ArgumentAssignment argumentName="CCSDS_Sec_Hdr_Flag" argumentValue="NotPresent" />
-						<ArgumentAssignment argumentName="CCSDS_APID" argumentValue="0" /> <!-- APID for commands is 0 in F prime -->
-						<ArgumentAssignment argumentName="CCSDS_Group_Flags" argumentValue="Standalone" />
+						<ArgumentAssignment argumentName="CCSDS_Sec_Hdr_Flag"
+							argumentValue="NotPresent" />
+						<ArgumentAssignment argumentName="CCSDS_APID" argumentValue="0" /> <!-- APID
+						for commands is 0 in F prime -->
+						<ArgumentAssignment argumentName="CCSDS_Group_Flags"
+							argumentValue="Standalone" />
 					</ArgumentAssignmentList>
 				</BaseMetaCommand>
-				<!-- <ArgumentList>
+				<ArgumentList>
 					<Argument argumentTypeRef="U32" name="Opcode" />
-				</ArgumentList> -->
+				</ArgumentList>
 				<CommandContainer name="FprimeCommand">
 					<EntryList>
-						<FixedValueEntry name="Fprime_FW_PACKET_COMMAND" binaryValue="0000" sizeInBits="16" />
-						<FixedValueEntry name="Fprime_Dummy_Opcode" binaryValue="43434343" sizeInBits="32" />
-						<!-- <ArgumentRefEntry argumentRef="Opcode" /> This makes it configurable -->
-						<FixedValueEntry name="CCSDS_TM_Crc_Trailer" binaryValue="0000" sizeInBits="16" />
+						<FixedValueEntry name="Fprime_FW_PACKET_COMMAND" binaryValue="0000"
+							sizeInBits="16" />
+						<FixedValueEntry name="Fprime_Dummy_Opcode" binaryValue="43434343"
+							sizeInBits="32" />
+						<!-- This makes opcode configurable for debugging -->
+						<!-- <ArgumentRefEntry argumentRef="Opcode" />  -->
+						<FixedValueEntry name="CCSDS_TM_Crc_Trailer" binaryValue="0000"
+							sizeInBits="16" />
 					</EntryList>
 					<BaseContainer containerRef="CCSDSPacket" />
 				</CommandContainer>
@@ -367,44 +336,14 @@
 				</BaseMetaCommand>
 				<CommandContainer name="DummyCommand">
 					<EntryList>
-						<!-- <FixedValueEntry name="RandomStuff" binaryValue="0000" sizeInBits="16" /> -->
+						<!-- In case DummyCommand has arguments, add here -->
+						<!-- <FixedValueEntry name="RandomStuff" binaryValue="0000" sizeInBits="16"
+						/> -->
 					</EntryList>
 					<BaseContainer containerRef="FprimeCommand" />
 				</CommandContainer>
 				<DefaultSignificance consequenceLevel="vital" />
 			</MetaCommand>
-			<!-- <MetaCommand name="SwitchVoltageOn" shortDescription="Switches a battery on">
-				<BaseMetaCommand metaCommandRef="MyProjectPacket">
-					<ArgumentAssignmentList>
-						<ArgumentAssignment argumentName="Packet_ID" argumentValue="2" />
-					</ArgumentAssignmentList>
-				</BaseMetaCommand>
-				<ArgumentList>
-					<Argument argumentTypeRef="Battery_Type" name="Battery" shortDescription="Number of the battery" />
-				</ArgumentList>
-				<CommandContainer name="SwitchVoltageOn">
-					<EntryList>
-						<ArgumentRefEntry argumentRef="Battery" />
-					</EntryList>
-					<BaseContainer containerRef="MyProjectPacket" />
-				</CommandContainer>
-			</MetaCommand>
-			<MetaCommand name="SwitchVoltageOff" shortDescription="Switches a battery off">
-				<BaseMetaCommand metaCommandRef="MyProjectPacket">
-					<ArgumentAssignmentList>
-						<ArgumentAssignment argumentName="Packet_ID" argumentValue="3" />
-					</ArgumentAssignmentList>
-				</BaseMetaCommand>
-				<ArgumentList>
-					<Argument argumentTypeRef="Battery_Type" name="Battery" shortDescription="Number of the battery" />
-				</ArgumentList>
-				<CommandContainer name="SwitchVoltageOff">
-					<EntryList>
-						<ArgumentRefEntry argumentRef="Battery" />
-					</EntryList>
-					<BaseContainer containerRef="MyProjectPacket" />
-				</CommandContainer>
-			</MetaCommand> -->
 		</MetaCommandSet>
 	</CommandMetaData>
 </SpaceSystem>

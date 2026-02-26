@@ -22,20 +22,6 @@ services:
   - class: org.yamcs.timeline.TimelineService
 
 dataLinks:
-  # - name: tctm
-  #   class: org.yamcs.tctm.TcpTcTmDataLink
-  #   tmStream: tm_realtime
-  #   tcStream: tc_realtime
-  #   host: 127.0.0.1
-  #   port: 50000
-  #   commandPostprocessorClassName: org.yamcs.tctm.GenericCommandPostprocessor
-  #   packetInputStreamClassName: org.yamcs.tctm.CcsdsPacketInputStream
-  #   packetPreprocessorClassName: org.yamcs.tctm.GenericPacketPreprocessor
-  #   packetPreprocessorArgs:
-  #     timestampOffset: 2
-  #     seqCountOffset: 10
-  #     errorDetection:
-  #       type: "CRC-16-CCIIT"
 
   - name: udp-in
     class: org.yamcs.tctm.UdpTmDataLink
