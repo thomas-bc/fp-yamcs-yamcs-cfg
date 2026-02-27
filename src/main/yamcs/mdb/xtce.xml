@@ -191,6 +191,7 @@
 				<BaseContainer containerRef="FpEventPacket">
 					<RestrictionCriteria>
 						<ComparisonList>
+							<!-- Value 0x43434343 as defined by baseId of component -->
 							<Comparison value="0x43434343" parameterRef="FpEventId" />
 						</ComparisonList>
 					</RestrictionCriteria>
@@ -264,6 +265,7 @@
 					</EntryList>
 				</CommandContainer>
 			</MetaCommand>
+			<!-- Abstract FprimeCommand -->
 			<MetaCommand name="FprimeCommand" abstract="true">
 				<BaseMetaCommand metaCommandRef="CCSDSPacket">
 					<ArgumentAssignmentList>
@@ -271,32 +273,33 @@
 						<ArgumentAssignment argumentName="CCSDS_Type" argumentValue="TC" />
 						<ArgumentAssignment argumentName="CCSDS_Sec_Hdr_Flag"
 							argumentValue="NotPresent" />
-						<ArgumentAssignment argumentName="CCSDS_APID" argumentValue="0" /> <!-- APID
-						for commands is 0 in F prime -->
+						<!-- APID for commands is 0 in F prime -->
+						<ArgumentAssignment argumentName="CCSDS_APID" argumentValue="0" />
 						<ArgumentAssignment argumentName="CCSDS_Group_Flags"
 							argumentValue="Standalone" />
 					</ArgumentAssignmentList>
 				</BaseMetaCommand>
-				<!-- <ArgumentList>
+				<ArgumentList>
 					<Argument argumentTypeRef="U32" name="Opcode" />
-				</ArgumentList> -->
+				</ArgumentList>
 				<CommandContainer name="FprimeCommand">
 					<EntryList>
+						<!-- FwPacketDescriptorType (U16) -->
 						<FixedValueEntry name="Fprime_FW_PACKET_COMMAND" binaryValue="0000"
 							sizeInBits="16" />
-						<FixedValueEntry name="Fprime_Dummy_Opcode" binaryValue="43434343"
-							sizeInBits="32" />
-						<!-- This makes opcode configurable for debugging -->
-						<!-- <ArgumentRefEntry argumentRef="Opcode" />  -->
+						<!-- OpCode (ArgumentAssignment by each concrete command) -->
+						<ArgumentRefEntry argumentRef="Opcode" />
 					</EntryList>
 					<BaseContainer containerRef="CCSDSPacket" />
 				</CommandContainer>
 			</MetaCommand>
+
+			<!-- Concrete Commands -->
 			<MetaCommand name="DummyCommand">
 				<BaseMetaCommand metaCommandRef="FprimeCommand">
-					<!-- <ArgumentAssignmentList>
-						<ArgumentAssignment argumentName="Packet_ID" argumentValue="1" />
-					</ArgumentAssignmentList> -->
+					<ArgumentAssignmentList>
+						<ArgumentAssignment argumentName="Opcode" argumentValue="0x43434343" />
+					</ArgumentAssignmentList>
 				</BaseMetaCommand>
 				<CommandContainer name="DummyCommand">
 					<EntryList>

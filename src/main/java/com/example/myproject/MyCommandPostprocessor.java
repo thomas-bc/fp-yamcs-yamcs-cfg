@@ -58,7 +58,7 @@ public class MyCommandPostprocessor implements CommandPostprocessor {
         // Set CCSDS packet length
         int SPACE_PACKET_HEADER_LEN = 6;
         int SPACE_PACKET_LENGTH_TOKEN_OFFSET = 4;
-        // Minus one per SPP protocol
+        // Minus one as per SPP protocol
         ByteArrayUtils.encodeUnsignedShort(binary.length - SPACE_PACKET_HEADER_LEN - 1, binary,
                 SPACE_PACKET_LENGTH_TOKEN_OFFSET);
 
