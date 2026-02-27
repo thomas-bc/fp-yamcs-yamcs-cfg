@@ -33,15 +33,24 @@ import org.yamcs.utils.TimeEncoding;
 public class MyPacketPreprocessor extends AbstractPacketPreprocessor {
 
     private Map<Integer, AtomicInteger> seqCounts = new HashMap<>();
-    public static final int SPACE_PACKET_HEADER_LEN = 6;
 
-    public static final int FwPacketDescriptorType_SIZE = 2;
-    public static final int FwTlmPacketizeIdType_SIZE = 2;
-    public static final int FwTimeBaseStoreType_SIZE = 2;
-    public static final int FwTimeContextStoreType_SIZE = 1;
+    // Widths and offsets
+    private static final int SPACE_PACKET_HEADER_LEN = 6;
+    private static final int FwPacketDescriptorType_SIZE = 2;
+    private static final int FwTlmPacketizeIdType_SIZE = 2;
+    private static final int FwTimeBaseStoreType_SIZE = 2;
+    private static final int FwTimeContextStoreType_SIZE = 1;
+    private static final int FwEventIdType_SIZE = 4;
 
-    public static final int TIME_TAG_OFFSET = SPACE_PACKET_HEADER_LEN + FwPacketDescriptorType_SIZE
-            + FwTimeBaseStoreType_SIZE + FwTlmPacketizeIdType_SIZE + FwTimeContextStoreType_SIZE;
+    private static final int TLM_TIME_TAG_OFFSET = SPACE_PACKET_HEADER_LEN + FwPacketDescriptorType_SIZE
+            + FwTlmPacketizeIdType_SIZE + FwTimeBaseStoreType_SIZE + FwTimeContextStoreType_SIZE;
+
+    private static final int EVENT_TIME_TAG_OFFSET = SPACE_PACKET_HEADER_LEN + FwPacketDescriptorType_SIZE
+            + FwEventIdType_SIZE + FwTimeBaseStoreType_SIZE + FwTimeContextStoreType_SIZE;
+
+    // APIDs
+    private static final int APID_EVENT = 2; // default F' APID for events
+    private static final int APID_TLM_PKT = 4; // default F' APID for telemetry packets
 
     // Constructor used when this preprocessor is used without YAML configuration
     public MyPacketPreprocessor(String yamcsInstance) {
@@ -58,9 +67,6 @@ public class MyPacketPreprocessor extends AbstractPacketPreprocessor {
     public TmPacket process(TmPacket packet) {
 
         byte[] bytes = packet.getPacket();
-
-        eventProducer.sendWarning("PACKET_RECEIVED",
-                "Packet received, length: " + bytes.length + ".");
 
         if (bytes.length < 6) { // Expect at least the length of CCSDS primary header
             eventProducer.sendWarning("SHORT_PACKET",
@@ -82,22 +88,46 @@ public class MyPacketPreprocessor extends AbstractPacketPreprocessor {
                     "Sequence count jump for APID: " + apid + " old seq: " + oldseq + " newseq: " + seq);
         }
 
+        int time_tag_offset = 0;
+        // Find time tags depending on APID
+        if (apid == APID_EVENT) {
+            time_tag_offset = EVENT_TIME_TAG_OFFSET;
+        } else if (apid == APID_TLM_PKT) {
+            time_tag_offset = TLM_TIME_TAG_OFFSET;
+        }
         // Weird stuff with leap seconds, see
         // https://docs.yamcs.org/yamcs-server-manual/general/time/
         int leapSecondsOffset = 38;
-        int timeSec = ByteBuffer.wrap(bytes).getInt(TIME_TAG_OFFSET) + leapSecondsOffset;
-        int timeUsec = ByteBuffer.wrap(bytes).getInt(TIME_TAG_OFFSET + 4); // sec is 4 bytes width
+        int timeSec = ByteBuffer.wrap(bytes).getInt(time_tag_offset) + leapSecondsOffset;
+        int timeUsec = ByteBuffer.wrap(bytes).getInt(time_tag_offset + 4); // sec is 4 bytes width
+        long packetGenerationTime = (timeSec * 1000L) + (timeUsec / 1000L);
 
         // Our custom packets don't include a secundary header with time information.
         // Use Yamcs-local time instead.
-        packet.setGenerationTime((timeSec * 1000L) + (timeUsec / 1000L));
+        packet.setGenerationTime(packetGenerationTime);
 
         // Use the full 32-bits, so that both APID and the count are included.
         // Yamcs uses this attribute to uniquely identify the packet (together with the
         // gentime)
         packet.setSequenceCount(apidseqcount);
 
+        // Custom event handling for F Prime events, to be published as YAMCS events
+        if (apid == APID_EVENT) {
+            handleFprimeEvents(packet, packetGenerationTime);
+        }
+
         return packet;
+    }
+
+    // Handling F Prime events to be published as YAMCS events
+    private void handleFprimeEvents(TmPacket packet, long packetGenerationTime) {
+        int eventId = ByteBuffer.wrap(packet.getPacket()).getInt(SPACE_PACKET_HEADER_LEN + FwPacketDescriptorType_SIZE);
+        eventProducer.sendEvent(
+                eventProducer.newEvent().setGenerationTime(packetGenerationTime)
+                        .setMessage("Event packet received, event ID: " + eventId + ".").build());
+
+        // TODO: read the JSON/XTCE dictionary to get more event metadata
+
     }
 
 }
