@@ -22,19 +22,36 @@ services:
   - class: org.yamcs.timeline.TimelineService
 
 dataLinks:
-
-  - name: udp-in
-    class: org.yamcs.tctm.UdpTmDataLink
-    stream: tm_realtime
+  - name: UDP_TM_IN
+    class: org.yamcs.tctm.ccsds.UdpTmFrameLink
     port: 50000
-    packetPreprocessorClassName: com.example.myproject.MyPacketPreprocessor
+    frameType: "TM"
+    spacecraftId: 0x66
+    frameLength: 1024
+    errorDetection: CRC16
+    virtualChannels:
+      - vcId: 1
+        ocfPresent: false
+        service: "PACKET"
+        maxPacketLength: 1024
+        packetPreprocessorClassName: com.example.myproject.MyPacketPreprocessor
+        stream: "tm_realtime"
 
-  - name: udp-out
-    class: org.yamcs.tctm.UdpTcDataLink
-    stream: tc_realtime
+  - name: UDP_TC_OUT
+    class: org.yamcs.tctm.ccsds.UdpTcFrameLink
     host: localhost
     port: 50001
-    commandPostprocessorClassName: com.example.myproject.MyCommandPostprocessor
+    spacecraftId: 0x66
+    maxFrameLength: 1024
+    errorDetection: CRC16
+    virtualChannels:
+      - vcId: 1
+        ocfPresent: false
+        service: "PACKET"
+        priority: 1
+        commandPostprocessorClassName: com.example.myproject.MyCommandPostprocessor
+        stream: "tc_realtime"
+        useCop1: false
 
 mdb:
   # Configuration of the active loaders

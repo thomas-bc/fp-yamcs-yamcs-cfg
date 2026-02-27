@@ -4,25 +4,6 @@
 	xsi:schemaLocation="http://www.omg.org/spec/XTCE/20180204 https://www.omg.org/spec/XTCE/20180204/SpaceSystem.xsd">
 	<TelemetryMetaData>
 		<ParameterTypeSet>
-			<IntegerParameterType name="CCSDS_TM_Sc_Id_Type" signed="false">
-				<UnitSet />
-				<IntegerDataEncoding sizeInBits="12" />
-			</IntegerParameterType>
-			<IntegerParameterType name="CCSDS_TM_Vc_Id_Type" signed="false">
-				<UnitSet />
-				<IntegerDataEncoding sizeInBits="4" />
-			</IntegerParameterType>
-			<IntegerParameterType name="CCSDS_TM_Other_Type" signed="false">
-				<UnitSet />
-				<IntegerDataEncoding sizeInBits="32" />
-			</IntegerParameterType>
-			<!-- <AggregateParameterType name="CCSDS_TM_Header">
-				<MemberList>
-					<Member name="SpacecraftID" typeRef="CCSDS_TM_Sc_Id" />
-					<Member name="VcId" typeRef="CCSDS_TM_Vc_Id" />
-					<Member name="OtherFlags" typeRef="CCSDS_TM_Other" />
-				</MemberList>
-			</AggregateParameterType> -->
 			<AggregateParameterType name="CCSDS_Packet_ID_Type">
 				<MemberList>
 					<Member name="Version" typeRef="CCSDS_Version_Type" />
@@ -137,25 +118,15 @@
 			<Parameter parameterTypeRef="U32" name="FpEventId" />
 			<Parameter parameterTypeRef="FpTimeType" name="FpTime" />
 			<Parameter parameterTypeRef="U16" name="DataDescType" />
-			<Parameter name="CCSDS_TM_Sc_Id" parameterTypeRef="CCSDS_TM_Sc_Id_Type" />
-			<Parameter name="CCSDS_TM_Vc_Id" parameterTypeRef="CCSDS_TM_Vc_Id_Type" />
-			<Parameter name="CCSDS_TM_Other" parameterTypeRef="CCSDS_TM_Other_Type" />
 			<Parameter name="CCSDS_Packet_ID" parameterTypeRef="CCSDS_Packet_ID_Type" />
 			<Parameter name="CCSDS_Packet_Sequence" parameterTypeRef="CCSDS_Packet_Sequence_Type" />
 			<Parameter name="CCSDS_Packet_Length" parameterTypeRef="CCSDS_Packet_Length_Type" />
 		</ParameterSet>
 		<ContainerSet>
-			<!-- <SequenceContainer name="CCSDSTmHeader">
-				<EntryList>
-				</EntryList>
-			</SequenceContainer> -->
 
-			<!-- Abstract container for all CCSDS packets -->
+			<!-- Abstract container for all CCSDS Space Packets -->
 			<SequenceContainer abstract="true" name="CCSDSPacket">
 				<EntryList>
-					<ParameterRefEntry parameterRef="CCSDS_TM_Sc_Id" />
-					<ParameterRefEntry parameterRef="CCSDS_TM_Vc_Id" />
-					<ParameterRefEntry parameterRef="CCSDS_TM_Other" />
 					<ParameterRefEntry parameterRef="CCSDS_Packet_ID" />
 					<ParameterRefEntry parameterRef="CCSDS_Packet_Sequence" />
 					<ParameterRefEntry parameterRef="CCSDS_Packet_Length" />
@@ -260,10 +231,6 @@
 					<Enumeration value="3" label="Standalone" />
 				</EnumerationList>
 			</EnumeratedArgumentType>
-			<!-- <IntegerArgumentType name="Packet_ID_Type" signed="false">
-				<UnitSet />
-				<IntegerDataEncoding sizeInBits="16" />
-			</IntegerArgumentType> -->
 			<IntegerArgumentType name="Battery_Type" signed="false">
 				<UnitSet />
 				<IntegerDataEncoding encoding="unsigned" sizeInBits="16" />
@@ -283,7 +250,6 @@
 				</ArgumentList>
 				<CommandContainer name="CCSDSPacket">
 					<EntryList>
-						<FixedValueEntry binaryValue="2066041200" sizeInBits="40" />
 						<ArgumentRefEntry argumentRef="CCSDS_Version" />
 						<ArgumentRefEntry argumentRef="CCSDS_Type" />
 						<ArgumentRefEntry argumentRef="CCSDS_Sec_Hdr_Flag" />
@@ -311,9 +277,9 @@
 							argumentValue="Standalone" />
 					</ArgumentAssignmentList>
 				</BaseMetaCommand>
-				<ArgumentList>
+				<!-- <ArgumentList>
 					<Argument argumentTypeRef="U32" name="Opcode" />
-				</ArgumentList>
+				</ArgumentList> -->
 				<CommandContainer name="FprimeCommand">
 					<EntryList>
 						<FixedValueEntry name="Fprime_FW_PACKET_COMMAND" binaryValue="0000"
@@ -322,8 +288,6 @@
 							sizeInBits="32" />
 						<!-- This makes opcode configurable for debugging -->
 						<!-- <ArgumentRefEntry argumentRef="Opcode" />  -->
-						<FixedValueEntry name="CCSDS_TM_Crc_Trailer" binaryValue="0000"
-							sizeInBits="16" />
 					</EntryList>
 					<BaseContainer containerRef="CCSDSPacket" />
 				</CommandContainer>
